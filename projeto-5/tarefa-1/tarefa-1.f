@@ -8,19 +8,54 @@
 	
 	integer n
 	double precision dtau
+	double precision a_mercurio
+	double precision a_venus
 	double precision a_terra
+	double precision a_marte
+	double precision a_jupiter
+	double precision a_saturno
+	double precision a_urano
+	double precision a_netuno
 
 	parameter(n    = 5)     ! Número de revoluções
-	parameter(dtau = 5.0d-2)
+	parameter(dtau = 1.0d-2)
 	
 	! Valores dos semi-eixos maiores, em unidades astronômicas
-	parameter(a_terra = 1.0d0)
+	parameter(a_mercurio = 0.39d0)
+	parameter(a_venus    = 0.72d0)
+	parameter(a_terra    = 1.0d0)
+	parameter(a_marte    = 1.52d0)
+	parameter(a_jupiter  = 5.20d0)
+	parameter(a_saturno  = 9.58d0)
+	parameter(a_urano    = 19.2d0)
+	parameter(a_netuno   = 30.1d0)
 
-	open(unit=20, file="tarefa-1a-orbitas-circulares-terra.dat")
+	open(unit=20, file="tarefa-1a-orbitas-circulares-mercurio.dat")
+	open(unit=21, file="tarefa-1a-orbitas-circulares-venus.dat")
+	open(unit=22, file="tarefa-1a-orbitas-circulares-terra.dat")
+	open(unit=23, file="tarefa-1a-orbitas-circulares-marte.dat")
+	open(unit=24, file="tarefa-1a-orbitas-circulares-jupiter.dat")
+	open(unit=25, file="tarefa-1a-orbitas-circulares-saturno.dat")
+	open(unit=26, file="tarefa-1a-orbitas-circulares-urano.dat")
+	open(unit=27, file="tarefa-1a-orbitas-circulares-netuno.dat")
 
-	call orbitas_circulares(20, n, a_terra, dtau)
+	call orbitas_circulares_euler_cromer(20, n, a_mercurio, dtau)
+	call orbitas_circulares_euler_cromer(21, n, a_venus   , dtau)
+	call orbitas_circulares_euler_cromer(22, n, a_terra   , dtau)
+	call orbitas_circulares_euler_cromer(23, n, a_marte   , dtau)
+	call orbitas_circulares_euler_cromer(24, n, a_jupiter , dtau)
+	call orbitas_circulares_euler_cromer(25, n, a_saturno , dtau)
+	call orbitas_circulares_euler_cromer(26, n, a_urano   , dtau)
+	call orbitas_circulares_euler_cromer(27, n, a_netuno  , dtau)
 
 	close(20)
+	close(21)
+	close(22)
+	close(23)
+	close(24)
+	close(25)
+	close(26)
+	close(27)
 
 	stop
 	end
@@ -35,14 +70,13 @@
 	!	Iniciamos com o método de Euler-Cromer
 	! 	para obter os pontos iniciais para o método de Verlet
 	! --------------------------------------------------------------
-	subroutine orbitas_circulares(iunit, n, a, dtau)
+	subroutine orbitas_circulares_euler_cromer(iunit, n, a, dtau)
 		implicit none
 		integer iunit, n
 		double precision a, dtau
 
 		double precision vector_module_xy, quadrante_xy
 		double precision v0_orbita_circular
-		double precision deg
 		
 		integer i
 		double precision tau, tau_ciclo
@@ -90,7 +124,7 @@
 			
 			if( (quadrante0.eq.4).and.(quadrante1.eq.1) ) then
 				i = i + 1
-				print *, 'cruzamos o quadrante 1 novamente', i
+				! print *, 'cruzamos o quadrante 1 novamente', i
 			end if
 			
 		end do
@@ -147,15 +181,6 @@
 		else
 			print *, '[ERROR] Coordenadas com quadrante inválido'
 		end if
-	return
-	end
-
-	double precision function deg(theta)
-		implicit none
-		double precision theta
-		double precision pi
-		parameter(pi=acos(-1.0d0))
-		deg = theta * 180.0d0 / pi
 	return
 	end
 
