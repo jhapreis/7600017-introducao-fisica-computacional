@@ -1,12 +1,38 @@
 import numpy as np
+from glob import glob
 from typing import Self
-from dataclasses import dataclass
 import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation, PillowWriter
+from dataclasses import dataclass
+
+DATAFILES_TRAJETORIA_EULER_CROMER = glob(
+    pathname="data/tarefa-1b-euler-cromer-*.dat",
+)
+
+DATAFILES_TRAJETORIA_VERLET = glob(
+    pathname="data/tarefa-1b-verlet-*.dat",
+)
+
+DATAFILE_DELTA_TAU_EULER_CROMER = "tarefa-1c-delta-tau-euler-cromer.dat"
+DATAFILE_DELTA_TAU_VERLET = "tarefa-1c-delta-tau-verlet.dat"
+
+PLANETAS = [
+    (
+        "mercurio",
+        "venus",
+        "terra",
+        "marte",
+    ),
+    (
+        "jupiter",
+        "saturno",
+        "urano",
+        "netuno",
+    ),
+]
 
 
 @dataclass
-class DataFile:
+class DataFileTrajetoria:
     tau: np.ndarray[np.float64]
     rho: np.ndarray[np.float64]
     rhox: np.ndarray[np.float64]
@@ -14,6 +40,7 @@ class DataFile:
     v: np.ndarray[np.float64]
     vx: np.ndarray[np.float64]
     vy: np.ndarray[np.float64]
+    energy: np.ndarray[np.float64]
 
     @classmethod
     def from_file(cls, file: str) -> Self:
@@ -27,12 +54,48 @@ class DataFile:
                 "v": dados[:, 4],
                 "vx": dados[:, 5],
                 "vy": dados[:, 6],
+                "energy": dados[:, 7],
             }
         )
 
     @property
     def size(self) -> int:
         return self.tau.size
+
+
+@dataclass
+class DataFileDeltaTau:
+
+    dtau: np.ndarray[np.float64]
+    delta_mercurio: np.ndarray[np.float64]
+    delta_venus: np.ndarray[np.float64]
+    delta_terra: np.ndarray[np.float64]
+    delta_marte: np.ndarray[np.float64]
+    delta_jupiter: np.ndarray[np.float64]
+    delta_saturno: np.ndarray[np.float64]
+    delta_urano: np.ndarray[np.float64]
+    delta_netuno: np.ndarray[np.float64]
+
+    @classmethod
+    def from_file(cls, file: str) -> Self:
+        dados = np.loadtxt(file)
+        return cls(
+            **{
+                "dtau": dados[:, 0],
+                "delta_mercurio": dados[:, 1],
+                "delta_venus": dados[:, 2],
+                "delta_terra": dados[:, 3],
+                "delta_marte": dados[:, 4],
+                "delta_jupiter": dados[:, 5],
+                "delta_saturno": dados[:, 6],
+                "delta_urano": dados[:, 7],
+                "delta_netuno": dados[:, 8],
+            }
+        )
+
+    @property
+    def size(self) -> int:
+        return self.dtau.size
 
 
 plt.style.use("seaborn-v0_8-whitegrid")
@@ -49,27 +112,12 @@ plt.rcParams.update(
 )
 
 
-def orbitas_circulares() -> None:
-    d = DataFile.from_file(file="tarefa-1a-orbitas-circulares-terra.dat")
+def trajetorias_orbitas_circulares_gif() -> None:
+    """
+    TODO: para fazer gifs
 
-    fig, ax = plt.subplots(figsize=(8, 5))
-
-    ax.set_title(r"Tarefa 1a: Movimento Circular dos Planetas")
-    ax.set_xlabel("Posição $x$")
-    ax.set_ylabel("Posição $y$")
-    # ax.set_aspect("equal", adjustable="box")
-    ax.legend(loc="upper right")
-    ax.grid(True, linestyle=":", alpha=0.6)
-
-    ax.plot(
-        d.rhox,
-        d.rhoy,
-        color="gray",
-        linestyle="--",
-        linewidth=1,
-        alpha=0.5,
-        label="Trajetória do movimento circular"
-    )
+    ```python
+    from matplotlib.animation import FuncAnimation, PillowWriter
 
     (linha_animada,) = ax.plot([], [], color="tab:blue", lw=2.5)
     (ponto_atual,) = ax.plot([], [], "o", color="tab:red", markersize=7)
@@ -86,9 +134,133 @@ def orbitas_circulares() -> None:
         writer=PillowWriter(fps=10),
     )
     plt.close(fig)
+    ```
+    """
 
-    print("-> Salvo: grafico_tarefa1a_orbitas_circulares.png")
+
+def trajetorias_orbitas_circulares() -> None:
+
+    fig_traj, axes_traj = plt.subplots(
+        nrows=len(PLANETAS),
+        ncols=len(PLANETAS[0]),
+        figsize=(16, 10),
+        layout="constrained",
+    )
+
+    fig_energy, axes_energy = plt.subplots(
+        nrows=len(PLANETAS),
+        ncols=len(PLANETAS[0]),
+        figsize=(16, 10),
+        layout="constrained",
+    )
+
+    for i in range(axes_traj.shape[0]):
+        for j in range(axes_traj.shape[1]):
+            planeta = PLANETAS[i][j]
+
+            axes_traj[i, j].set_title(f"{planeta.capitalize()}")
+            axes_traj[i, j].set_aspect("equal", adjustable="box")
+            axes_traj[i, j].grid(True, linestyle=":", alpha=0.6)
+
+            axes_energy[i, j].set_title(f"{planeta.capitalize()}")
+            axes_energy[i, j].grid(True, linestyle=":", alpha=0.6)
+
+            d0 = DataFileTrajetoria.from_file(
+                file=f"data/tarefa-1b-euler-cromer-{planeta}.dat",
+            )
+
+            d1 = DataFileTrajetoria.from_file(
+                file=f"data/tarefa-1b-verlet-{planeta}.dat",
+            )
+
+            axes_traj[i, j].plot(
+                d0.rhox,
+                d0.rhoy,
+                color="red",
+                linestyle="-",
+                linewidth=1.0,
+                alpha=1.0,
+                label="EC",
+            )
+
+            axes_traj[i, j].plot(
+                d1.rhox,
+                d1.rhoy,
+                color="blue",
+                linestyle="-",
+                linewidth=1.0,
+                alpha=1.0,
+                label="Verlet",
+            )
+
+            axes_energy[i, j].plot(
+                d0.tau,
+                d0.energy,
+                color="red",
+                linestyle="-",
+                linewidth=1.0,
+                alpha=1.0,
+                label="EC",
+            )
+
+            axes_energy[i, j].plot(
+                d1.tau,
+                d1.energy,
+                color="blue",
+                linestyle="-",
+                linewidth=1.0,
+                alpha=1.0,
+                label="Verlet",
+            )
+
+    handles, labels = axes_traj[0, 0].get_legend_handles_labels()
+
+    fig_traj.legend(handles, labels, loc="upper right", bbox_to_anchor=(0.98, 0.98))
+    fig_traj.align_labels()
+    fig_traj.supxlabel(r"Posição $x$")
+    fig_traj.supylabel(r"Posição $y$")
+    fig_traj.suptitle(r"Tarefa 1b: Movimento Circular dos Planetas")
+    fig_traj.savefig("images/grafico_tarefa1b_orbitas_circulares.png", dpi=300)
+
+    fig_energy.legend(handles, labels, loc="upper right", bbox_to_anchor=(0.98, 0.98))
+    fig_energy.align_labels()
+    fig_energy.supxlabel(r"$\tau$ ($ano \, / \, 2\pi$)")
+    fig_energy.supylabel(r"$\epsilon(\tau)$ ($GMm/UA$)")
+    fig_energy.suptitle(r"Tarefa 1d: Energia $\epsilon(\tau)$")
+    fig_energy.savefig("images/grafico_tarefa1d_grafico_energia.png", dpi=300)
+
+
+def grafico_energia():
+
+    fig, axes = plt.subplots(
+        ncols=2,
+        nrows=1,
+        figsize=(10, 4),
+        sharex=True,
+        sharey=True,
+    )
+
+    data = DataFileDeltaTau.from_file(
+        file="data/tarefa-1c-delta-tau-euler-cromer",
+    )
+
+    axes[0, 1].set_title(r"Método de Euler-Cromer")
+    axes[0, 1].set_xlabel(r"Energia $\epsilon(\tau)$")
+    axes[0, 1].set_ylabel(r"Tempo $\tau$")
+    axes[0, 1].grid(True, linestyle=":", alpha=0.6)
+
+    axes[0,1].plot(
+        data.dtau,
+        data.rhoy,
+        color="red",
+        linestyle="-",
+        linewidth=1.0,
+        alpha=1.0,
+    )
+
+    fig.suptitle(r"Tarefa 1d: Energia em Função do Tempo")
+    fig.savefig("grafico_tarefa1d_grafico_energia.png", dpi=300)
 
 
 if __name__ == "__main__":
-    orbitas_circulares()
+    trajetorias_orbitas_circulares()
