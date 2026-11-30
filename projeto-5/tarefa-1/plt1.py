@@ -243,6 +243,75 @@ def trajetorias_orbitas_circulares() -> None:
     fig_energy.savefig("images/grafico_tarefa1d_grafico_energia.png", dpi=300)
 
 
+def grafico_desvio_orbital_delta_tau() -> None:
+
+    fig, axes = plt.subplots(
+        nrows=len(PLANETAS),
+        ncols=len(PLANETAS[0]),
+        figsize=(16, 10),
+        layout="constrained",
+    )
+
+    d0 = DataFileDeltaTau.from_file(
+        file="data/tarefa-1c-delta-tau-euler-cromer.dat",
+    )
+
+    d1 = DataFileDeltaTau.from_file(
+        file="data/tarefa-1c-delta-tau-verlet.dat",
+    )
+
+    for i in range(axes.shape[0]):
+        for j in range(axes.shape[1]):
+            planeta = PLANETAS[i][j]
+
+            axes[i, j].set_title(f"{planeta.capitalize()}")
+            axes[i, j].set_xscale("log")
+            axes[i, j].set_yscale("log")
+            axes[i, j].grid(True, linestyle=":", alpha=0.6, which="both")
+
+            delta_ec = getattr(d0, f"delta_{planeta}")
+            delta_v = getattr(d1, f"delta_{planeta}")
+
+            axes[i, j].plot(
+                d0.dtau,
+                delta_ec,
+                color="red",
+                linestyle="-",
+                linewidth=1.0,
+                alpha=1.0,
+                label="EC",
+            )
+
+            axes[i, j].plot(
+                d1.dtau,
+                delta_v,
+                color="blue",
+                linestyle="-",
+                linewidth=1.0,
+                alpha=1.0,
+                label="Verlet",
+            )
+
+            axes[i, j].axhline(
+                1e-3,
+                color="black",
+                linestyle="--",
+                linewidth=1.0,
+                alpha=0.7,
+                label=r"$\delta = 10^{-3}$",
+            )
+
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", bbox_to_anchor=(0.98, 0.98))
+
+    fig.align_labels()
+    fig.supxlabel(r"Passo temporal $\Delta\tau$")
+    fig.supylabel(r"Desvio orbital $\delta = (\rho_{\mathrm{máx}}/\rho_{\mathrm{mín}}) - 1$")
+    fig.suptitle(r"Tarefa 1c: Estabilidade Orbital $\delta(\Delta\tau)$ para cada planeta")
+
+    fig.savefig("images/grafico_tarefa1c_delta_vs_dtau.png", dpi=300)
+
+
 def grafico_3a_lei_kepler():
 
     fig, ax = plt.subplots(figsize=(10, 4))
@@ -289,4 +358,5 @@ def grafico_3a_lei_kepler():
 
 if __name__ == "__main__":
     trajetorias_orbitas_circulares()
+    grafico_desvio_orbital_delta_tau()
     grafico_3a_lei_kepler()
