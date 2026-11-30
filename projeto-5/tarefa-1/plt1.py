@@ -4,17 +4,6 @@ from typing import Self
 import matplotlib.pyplot as plt
 from dataclasses import dataclass
 
-DATAFILES_TRAJETORIA_EULER_CROMER = glob(
-    pathname="data/tarefa-1b-euler-cromer-*.dat",
-)
-
-DATAFILES_TRAJETORIA_VERLET = glob(
-    pathname="data/tarefa-1b-verlet-*.dat",
-)
-
-DATAFILE_DELTA_TAU_EULER_CROMER = "tarefa-1c-delta-tau-euler-cromer.dat"
-DATAFILE_DELTA_TAU_VERLET = "tarefa-1c-delta-tau-verlet.dat"
-
 PLANETAS = [
     (
         "mercurio",
@@ -96,6 +85,30 @@ class DataFileDeltaTau:
     @property
     def size(self) -> int:
         return self.dtau.size
+
+
+@dataclass
+class DataFileDtauA:
+    a: np.ndarray[np.float64]
+    dtau_max_ec: np.ndarray[np.float64]
+    dtau_max_verlet: np.ndarray[np.float64]
+    a_32: np.ndarray[np.float64]
+
+    @classmethod
+    def from_file(cls, file: str) -> Self:
+        dados = np.loadtxt(file)
+        return cls(
+            **{
+                "a": dados[:, 0],
+                "dtau_max_ec": dados[:, 1],
+                "dtau_max_verlet": dados[:, 2],
+                "a_32": dados[:, 3],
+            }
+        )
+
+    @property
+    def size(self) -> int:
+        return self.a.size
 
 
 plt.style.use("seaborn-v0_8-whitegrid")
@@ -230,37 +243,50 @@ def trajetorias_orbitas_circulares() -> None:
     fig_energy.savefig("images/grafico_tarefa1d_grafico_energia.png", dpi=300)
 
 
-def grafico_energia():
+def grafico_3a_lei_kepler():
 
-    fig, axes = plt.subplots(
-        ncols=2,
-        nrows=1,
-        figsize=(10, 4),
-        sharex=True,
-        sharey=True,
-    )
+    fig, ax = plt.subplots(figsize=(10, 4))
 
-    data = DataFileDeltaTau.from_file(
-        file="data/tarefa-1c-delta-tau-euler-cromer",
-    )
+    data = DataFileDtauA.from_file(file="data/tarefa-1c-dtau-max-a.dat")
 
-    axes[0, 1].set_title(r"Método de Euler-Cromer")
-    axes[0, 1].set_xlabel(r"Energia $\epsilon(\tau)$")
-    axes[0, 1].set_ylabel(r"Tempo $\tau$")
-    axes[0, 1].grid(True, linestyle=":", alpha=0.6)
-
-    axes[0,1].plot(
-        data.dtau,
-        data.rhoy,
+    ax.plot(
+        data.a_32,
+        data.dtau_max_ec,
         color="red",
-        linestyle="-",
+        linestyle="--",
         linewidth=1.0,
-        alpha=1.0,
+        label="EC",
+        marker="o",
+        markersize=6,
+        alpha=0.9,
     )
 
-    fig.suptitle(r"Tarefa 1d: Energia em Função do Tempo")
-    fig.savefig("grafico_tarefa1d_grafico_energia.png", dpi=300)
+    ax.plot(
+        data.a_32,
+        data.dtau_max_verlet,
+        color="blue",
+        linestyle="--",
+        linewidth=1.0,
+        label="Verlet",
+        marker="s",
+        markersize=6,
+        alpha=0.9,
+    )
+
+    ax.legend(loc="upper left")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel(r"$\Delta\tau_{\mathrm{max}}$")
+    ax.set_ylabel(r"$a^{3/2}$ ($\text{UA}^{3/2}$)")
+    ax.grid(True, linestyle=":", alpha=0.6, which="both")
+
+    fig.suptitle(
+        r"Verificação da 3ª Lei de Kepler: $\Delta\tau_{\mathrm{max}} \propto a^{3/2}$",
+        fontsize=12,
+    )
+    fig.savefig("images/grafico_tarefa1c_dtau_max_a.png", dpi=300)
 
 
 if __name__ == "__main__":
     trajetorias_orbitas_circulares()
+    grafico_3a_lei_kepler()

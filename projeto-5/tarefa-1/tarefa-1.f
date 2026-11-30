@@ -8,17 +8,23 @@
 	
 	integer n
 	double precision dtau
-	double precision dtau_var
-	double precision a_mercurio, delta_mercurio
-	double precision a_venus, delta_venus
-	double precision a_terra, delta_terra
-	double precision a_marte, delta_marte
-	double precision a_jupiter, delta_jupiter
-	double precision a_saturno, delta_saturno
-	double precision a_urano, delta_urano
-	double precision a_netuno, delta_netuno
 
-	parameter(n = 5) ! Número de revoluções consideradas no problema
+	double precision a_mercurio
+	double precision a_venus
+	double precision a_terra
+	double precision a_marte
+	double precision a_jupiter
+	double precision a_saturno
+	double precision a_urano
+	double precision a_netuno
+	double precision a(8)
+
+	integer i
+	double precision delta_ec(8), dtau_max_ec(8)
+	double precision delta_verlet(8), dtau_max_verlet(8)
+
+	! Número de revoluções consideradas no problema
+	parameter(n = 5) 
 	
 	! Valores dos semi-eixos maiores, em unidades astronômicas
 	parameter(a_mercurio = 0.39d0)
@@ -30,29 +36,38 @@
 	parameter(a_urano    = 19.2d0)
 	parameter(a_netuno   = 30.1d0)
 
+	a(1) = a_mercurio
+	a(2) = a_venus
+	a(3) = a_terra
+	a(4) = a_marte
+	a(5) = a_jupiter
+	a(6) = a_saturno
+	a(7) = a_urano
+	a(8) = a_netuno
+
+
 	print *, "Iniciando subrotinas de Trajetórias para Euler-Cromer"
 
 	dtau = 1.0d-2
 
-	open(unit=20, file="data/tarefa-1b-euler-cromer-mercurio.dat")
-	open(unit=21, file="data/tarefa-1b-euler-cromer-venus.dat")
-	open(unit=22, file="data/tarefa-1b-euler-cromer-terra.dat")
-	open(unit=23, file="data/tarefa-1b-euler-cromer-marte.dat")
-	open(unit=24, file="data/tarefa-1b-euler-cromer-jupiter.dat")
-	open(unit=25, file="data/tarefa-1b-euler-cromer-saturno.dat")
-	open(unit=26, file="data/tarefa-1b-euler-cromer-urano.dat")
-	open(unit=27, file="data/tarefa-1b-euler-cromer-netuno.dat")
+	open(unit=21, file="data/tarefa-1b-euler-cromer-mercurio.dat")
+	open(unit=22, file="data/tarefa-1b-euler-cromer-venus.dat")
+	open(unit=23, file="data/tarefa-1b-euler-cromer-terra.dat")
+	open(unit=24, file="data/tarefa-1b-euler-cromer-marte.dat")
+	open(unit=25, file="data/tarefa-1b-euler-cromer-jupiter.dat")
+	open(unit=26, file="data/tarefa-1b-euler-cromer-saturno.dat")
+	open(unit=27, file="data/tarefa-1b-euler-cromer-urano.dat")
+	open(unit=28, file="data/tarefa-1b-euler-cromer-netuno.dat")
 
-	call orbitas_euler_cromer(20, n, a_mercurio, dtau, delta_mercurio)
-	call orbitas_euler_cromer(21, n, a_venus   , dtau, delta_venus)
-	call orbitas_euler_cromer(22, n, a_terra   , dtau, delta_terra)
-	call orbitas_euler_cromer(23, n, a_marte   , dtau, delta_marte)
-	call orbitas_euler_cromer(24, n, a_jupiter , dtau, delta_jupiter)
-	call orbitas_euler_cromer(25, n, a_saturno , dtau, delta_saturno)
-	call orbitas_euler_cromer(26, n, a_urano   , dtau, delta_urano)
-	call orbitas_euler_cromer(27, n, a_netuno  , dtau, delta_netuno)
+	call orbitas_euler_cromer(21, n, a(1), dtau, delta_ec(1))
+	call orbitas_euler_cromer(22, n, a(2), dtau, delta_ec(2))
+	call orbitas_euler_cromer(23, n, a(3), dtau, delta_ec(3))
+	call orbitas_euler_cromer(24, n, a(4), dtau, delta_ec(4))
+	call orbitas_euler_cromer(25, n, a(5), dtau, delta_ec(5))
+	call orbitas_euler_cromer(26, n, a(6), dtau, delta_ec(6))
+	call orbitas_euler_cromer(27, n, a(7), dtau, delta_ec(7))
+	call orbitas_euler_cromer(28, n, a(8), dtau, delta_ec(8))
 
-	close(20)
 	close(21)
 	close(22)
 	close(23)
@@ -60,6 +75,7 @@
 	close(25)
 	close(26)
 	close(27)
+	close(28)
 
 
 
@@ -67,25 +83,24 @@
 
 	dtau = 1.0d-2
 
-	open(unit=30, file="data/tarefa-1b-verlet-mercurio.dat")
-	open(unit=31, file="data/tarefa-1b-verlet-venus.dat")
-	open(unit=32, file="data/tarefa-1b-verlet-terra.dat")
-	open(unit=33, file="data/tarefa-1b-verlet-marte.dat")
-	open(unit=34, file="data/tarefa-1b-verlet-jupiter.dat")
-	open(unit=35, file="data/tarefa-1b-verlet-saturno.dat")
-	open(unit=36, file="data/tarefa-1b-verlet-urano.dat")
-	open(unit=37, file="data/tarefa-1b-verlet-netuno.dat")
+	open(unit=31, file="data/tarefa-1b-verlet-mercurio.dat")
+	open(unit=32, file="data/tarefa-1b-verlet-venus.dat")
+	open(unit=33, file="data/tarefa-1b-verlet-terra.dat")
+	open(unit=34, file="data/tarefa-1b-verlet-marte.dat")
+	open(unit=35, file="data/tarefa-1b-verlet-jupiter.dat")
+	open(unit=36, file="data/tarefa-1b-verlet-saturno.dat")
+	open(unit=37, file="data/tarefa-1b-verlet-urano.dat")
+	open(unit=38, file="data/tarefa-1b-verlet-netuno.dat")
 
-	call orbitas_verlet(30, n, a_mercurio, dtau, delta_mercurio)
-	call orbitas_verlet(31, n, a_venus   , dtau, delta_venus)
-	call orbitas_verlet(32, n, a_terra   , dtau, delta_terra)
-	call orbitas_verlet(33, n, a_marte   , dtau, delta_marte)
-	call orbitas_verlet(34, n, a_jupiter , dtau, delta_jupiter)
-	call orbitas_verlet(35, n, a_saturno , dtau, delta_saturno)
-	call orbitas_verlet(36, n, a_urano   , dtau, delta_urano)
-	call orbitas_verlet(37, n, a_netuno  , dtau, delta_netuno)
+	call orbitas_verlet(31, n, a(1), dtau, delta_verlet(1))
+	call orbitas_verlet(32, n, a(2), dtau, delta_verlet(2))
+	call orbitas_verlet(33, n, a(3), dtau, delta_verlet(3))
+	call orbitas_verlet(34, n, a(4), dtau, delta_verlet(4))
+	call orbitas_verlet(35, n, a(5), dtau, delta_verlet(5))
+	call orbitas_verlet(36, n, a(6), dtau, delta_verlet(6))
+	call orbitas_verlet(37, n, a(7), dtau, delta_verlet(7))
+	call orbitas_verlet(38, n, a(8), dtau, delta_verlet(8))
 
-	close(30)
 	close(31)
 	close(32)
 	close(33)
@@ -93,63 +108,83 @@
 	close(35)
 	close(36)
 	close(37)
+	close(38)
 
 
 
 	print *, "Executando cálculo da estabilidade das órbitas"
+
+	! Zerando os vetores de tau_max para obter o máximo para cada planeta
+	do i=1,8
+		dtau_max_ec(i)     = 0.0d0
+		dtau_max_verlet(i) = 0.0d0
+		delta_ec(i)        = 0.0d0
+		delta_verlet(i)    = 0.0d0
+	end do
 
 	open(unit=40, file="data/tarefa-1c-delta-tau-euler-cromer.dat")
 	open(unit=41, file="data/tarefa-1c-delta-tau-verlet.dat")
 	
 	dtau = 1.0d-4
 	do while(dtau.le.1.0d-1)
+	
+		! para cada planeta, calcule o delta usando dtau
+		! 	se ocorrer de delta < 1E-3, dtau_max(i) = dtau
+		! 	obs.: como dtau sempre aumenta, não precisamos verificar se é maior que o dtau_max atual
+		do i=1,8 
+		call orbitas_euler_cromer(0, n, a(i), dtau, delta_ec(i))
+		call orbitas_verlet(0, n, a(i), dtau, delta_verlet(i))
+		
+		if(delta_ec(i).lt.1.0d-3) dtau_max_ec(i) = dtau
+		if(delta_verlet(i).lt.1.0d-3) dtau_max_verlet(i) = dtau
+		
+		end do
 
-	call orbitas_euler_cromer(0, n, a_mercurio, dtau, delta_mercurio)
-	call orbitas_euler_cromer(0, n, a_venus   , dtau, delta_venus)
-	call orbitas_euler_cromer(0, n, a_terra   , dtau, delta_terra)
-	call orbitas_euler_cromer(0, n, a_marte   , dtau, delta_marte)
-	call orbitas_euler_cromer(0, n, a_jupiter , dtau, delta_jupiter)
-	call orbitas_euler_cromer(0, n, a_saturno , dtau, delta_saturno)
-	call orbitas_euler_cromer(0, n, a_urano   , dtau, delta_urano)
-	call orbitas_euler_cromer(0, n, a_netuno  , dtau, delta_netuno)
+		write(40, *)
+     & 		dtau,
+     & 		delta_ec(1),
+     &			delta_ec(2),
+     &			delta_ec(3),
+     &			delta_ec(4),
+     &			delta_ec(5),
+     &			delta_ec(6),
+     &			delta_ec(7),
+     &			delta_ec(8)
 
-	write(40, *)
-     & 	dtau,
-     & 	delta_mercurio,
-     &  	delta_venus,
-     & 	delta_terra,
-     & 	delta_marte,
-     & 	delta_jupiter,
-     & 	delta_saturno,
-     & 	delta_urano,
-     &		delta_netuno
+		write(41, *)
+     & 		dtau,
+     & 		delta_verlet(1),
+     &			delta_verlet(2),
+     &			delta_verlet(3),
+     &			delta_verlet(4),
+     &			delta_verlet(5),
+     &			delta_verlet(6),
+     &			delta_verlet(7),
+     &			delta_verlet(8)
 
-	call orbitas_verlet(0, n, a_mercurio, dtau, delta_mercurio)
-	call orbitas_verlet(0, n, a_venus   , dtau, delta_venus)
-	call orbitas_verlet(0, n, a_terra   , dtau, delta_terra)
-	call orbitas_verlet(0, n, a_marte   , dtau, delta_marte)
-	call orbitas_verlet(0, n, a_jupiter , dtau, delta_jupiter)
-	call orbitas_verlet(0, n, a_saturno , dtau, delta_saturno)
-	call orbitas_verlet(0, n, a_urano   , dtau, delta_urano)
-	call orbitas_verlet(0, n, a_netuno  , dtau, delta_netuno)
-
-	write(41, *)
-     & 	dtau,
-     & 	delta_mercurio,
-     &  	delta_venus,
-     & 	delta_terra,
-     & 	delta_marte,
-     & 	delta_jupiter,
-     & 	delta_saturno,
-     & 	delta_urano,
-     &		delta_netuno
-
-	dtau = dtau * 1.2d0
+		dtau = dtau * 1.20d0
 
 	end do
 
 	close(40)
 	close(41)
+
+
+
+	print *, "Salvando dtau_max relativo a cada planeta"
+	open(unit=42, file="data/tarefa-1c-dtau-max-a.dat")
+	
+	do i=1,8
+		write(42, *)
+     & 		a(i),
+     & 		dtau_max_ec(i),
+     & 		dtau_max_verlet(i),
+     & 		a(i)**(3.0d0/2.0d0)
+	end do
+	
+	close(42)
+
+
 
 	print *, "Finalizado!"
 
@@ -159,10 +194,8 @@
 
 
 
-
-
 	! ==============================================================
-	! SUBROTINAS
+	! SUBROTINAS PARA AS SIMULAÇÕES
 	! ==============================================================
 
 	! --------------------------------------------------------------
