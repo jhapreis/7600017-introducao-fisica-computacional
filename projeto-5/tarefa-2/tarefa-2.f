@@ -267,7 +267,7 @@
 	double precision function dArea(x0, x1, y0, y1)
 		implicit none
 		double precision x0, x1, y0, y1
-		dArea = 1.0d0/2.0d0 * abs(x0*y1 - x1*y0)
+		dArea = 0.5d0 * abs(x0*y1 - x1*y0)
 	return
 	end
 
