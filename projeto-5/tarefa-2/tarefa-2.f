@@ -66,10 +66,8 @@
 		alphamax = 1.80d0
 		
 		open(unit=20, file="data/tarefa-2a-orbitas-fechadas.dat")
-
 		do while(alpha.le.alphamax)
 			call verlet(0, alpha, a, dtau, 5, 1.0d3, resultados)
-
      			write(20, *)
      & 			alpha,
      & 			a,
@@ -84,7 +82,6 @@
 
      			alpha = alpha + dalpha
 		end do
-		
 		close(20)
 	return
 	end
