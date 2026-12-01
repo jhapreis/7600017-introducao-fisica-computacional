@@ -306,8 +306,12 @@ def grafico_desvio_orbital_delta_tau() -> None:
 
     fig.align_labels()
     fig.supxlabel(r"Passo temporal $\Delta\tau$")
-    fig.supylabel(r"Desvio orbital $\delta = (\rho_{\mathrm{máx}}/\rho_{\mathrm{mín}}) - 1$")
-    fig.suptitle(r"Tarefa 1c: Estabilidade Orbital $\delta(\Delta\tau)$ para cada planeta")
+    fig.supylabel(
+        r"Desvio orbital $\delta = (\rho_{\mathrm{máx}}/\rho_{\mathrm{mín}}) - 1$"
+    )
+    fig.suptitle(
+        r"Tarefa 1c: Estabilidade Orbital $\delta(\Delta\tau)$ para cada planeta"
+    )
 
     fig.savefig("images/grafico_tarefa1c_delta_vs_dtau.png", dpi=300)
 
